@@ -2,8 +2,8 @@
 
 **Mata Kuliah:** Analisis Big Data  
 **Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
-**Nama Tim:** Data Insight Indonesia  
-**Topik / Judul Produk Data:** Dashboard Pemantauan Metrik Operasional Indonesia  
+**Nama Tim:** Data Insight Indonesia
+**Topik / Judul Produk Data:** Dashboard Pemantauan Metrik Operasional Indonesia
 
 ---
 
