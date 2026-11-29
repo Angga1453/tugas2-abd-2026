@@ -84,16 +84,22 @@ Identitas lengkap (nama, NIM, akun GitHub) dicantumkan di [`identitas.md`](ident
 
 | No | Nama | Peran / Kontribusi Utama |
 |:--:|------|--------------------------|
-| 1 | [Nama Mahasiswa 1] | Lead Architect / Data Pipeline |
-| 2 | [Nama Mahasiswa 2] | Backend Query / DuckDB Engine |
-| 3 | [Nama Mahasiswa 3] | Frontend Streamlit / Visualisasi |
+| 1 | Angga Dwi Prasetyo | Lead Architect / Data Pipeline |
+| 2 | Dino Alfian Zamri | Backend Query / DuckDB Engine |
+| 3 | Ferdhie Fadhilla Ardiansyah | Frontend Streamlit / Visualisasi |
 
 ---
 
 ## Tautan Produk Data
 
-- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/[username_hf]/[nama_app]`
-- **Video Demo (3–5 Menit):** `https://youtu.be/[video_id]` atau Google Drive Link
+- **Live Dashboard (HuggingFace Spaces):** Belum dideploy — URL belum disediakan
+- **Video Demo (3–5 Menit):** Belum dibuat — disiapkan setelah staging/production stabil
+
+## Nama Produk
+
+**Pemantauan Metrik Operasional Indonesia**
+
+Dashboard mensimulasikan 1.200.000 pencatatan operasional lintas delapan wilayah, tiga kategori, dan rentang waktu 2024–2026. Pengguna dapat memfilter wilayah, kategori, dan tanggal; melihat tren harian beserta moving average 7 hari; membandingkan distribusi; ranking wilayah; mendeteksi pencilan IQR; serta mengunduh hasil CSV.
 
 ---
 
@@ -139,7 +145,7 @@ docker run -p 8501:8501 bigdata-dashboard
 ## Pernyataan Penggunaan AI (AI Disclosure Statement)
 
 Wajib diisi oleh seluruh kelompok:
-- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** [Ya / Tidak]
-- **Jika Ya, sebutkan alat yang digunakan:** [Sebutkan alat]
-- **Komponen mana yang dibantu AI:** [Misal: saran kueri SQL window function, perbaikan CSS layout]
-- **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.
+- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** Ya
+- **Jika Ya, sebutkan alat yang digunakan:** GitHub Copilot dan model AI pada VS Code/Copilot SDK
+- **Komponen mana yang dibantu AI:** Penyusunan struktur dashboard, integrasi DuckDB/Polars, visualisasi Plotly, dokumentasi arsitektur, dan pemeriksaan kode
+- **Komitmen Tim:** Seluruh anggota bertanggung jawab mempelajari, menjalankan, dan mampu menjelaskan kode serta fungsionalitas aplikasi saat evaluasi/presentasi.

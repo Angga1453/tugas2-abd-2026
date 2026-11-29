@@ -7,7 +7,7 @@ def _execute_to_polars(con: duckdb.DuckDBPyConnection, sql: str) -> pl.DataFrame
     """Helper konversi kueri SQL DuckDB ke Polars DataFrame yang kompatibel lintas versi DuckDB."""
     try:
         return con.sql(sql).pl()
-    except (AttributeError, Exception):
+    except (AttributeError, NotImplementedError):
         return pl.from_arrow(con.execute(sql).arrow())
 
 

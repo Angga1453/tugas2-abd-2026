@@ -2,21 +2,21 @@
 
 **Mata Kuliah:** Analisis Big Data  
 **Target Check-in:** Pertemuan 10 (Diumumkan Pertemuan 8, repositori dibagikan Pertemuan 9)  
-**Nama Tim:** [Tuliskan Nama Tim]  
-**Topik / Judul Produk Data:** [Contoh: Dashboard Pemantauan Cuaca Ekstrem dan Kualitas Udara Indonesia]  
+**Nama Tim:** Data Insight Indonesia  
+**Topik / Judul Produk Data:** Dashboard Pemantauan Metrik Operasional Indonesia  
 
 ---
 
 ## 1. Problem Statement & Sasaran Pengguna (The Pitch)
 
 ### 1.1 Latar Belakang Masalah
-*Jelaskan permasalahan nyata atau kebutuhan analisis yang ingin diselesaikan melalui dashboard analitik ini. Mengapa data besar ini perlu disajikan secara interaktif?*
+Organisasi perlu memantau volume aktivitas dan tingkat metrik operasional lintas wilayah secara cepat. Data sintetis berukuran besar digunakan untuk mensimulasikan ribuan pencatatan harian, sehingga pengambilan keputusan dapat diuji melalui filter, agregasi temporal, ranking wilayah, dan deteksi pencilan.
 
 ### 1.2 Target Pengguna (Target Audience)
-*Siapa pengguna utama produk data ini? (Misal: analis meteorologi BMKG, pemangku kebijakan bencana daerah, pelaku logistik maritim, atau masyarakat umum).*
+Pengguna utama adalah analis operasional, pengelola layanan, pemangku kebijakan daerah, dan mahasiswa yang mempelajari teknik analitik big data.
 
 ### 1.3 Nilai Tambah & Wawasan Utama
-*Wawasan atau keputusan apa yang bisa diambil oleh pengguna setelah berinteraksi dengan dashboard ini?*
+Pengguna dapat membandingkan performa wilayah, menemukan tren dan pola musiman, mengidentifikasi kategori dominan, serta mendeteksi nilai pencilan yang memerlukan investigasi lanjutan.
 
 ---
 
@@ -24,12 +24,12 @@
 
 | Parameter | Keterangan |
 |-----------|------------|
-| **Nama Dataset** | [Nama Dataset, misal: BMKG Open Data / Satu Data Indonesia / E-Commerce] |
-| **Sumber Resmi** | [Tautan URL portal data] |
-| **Format Awal** | [CSV / Parquet / JSON API] |
-| **Ukuran Data** | [Minimal >500 MB atau >1 Juta Baris] |
-| **Dimensi Waktu / Temporal** | [Rentang tanggal data, misal: 2024–2026, frekuensi per menit/jam] |
-| **Fitur / Kolom Kunci** | [Sebutkan kolom-kolom analitik penting] |
+| **Nama Dataset** | Synthetic Indonesian Operational Metrics |
+| **Sumber Resmi** | Dataset demonstrasi sintesis yang dibangkitkan oleh aplikasi |
+| **Format Awal** | Parquet (opsional) / tabel in-memory |
+| **Ukuran Data** | 1.200.000 baris |
+| **Dimensi Waktu / Temporal** | 2024-01-01 s.d. 2026-12-31, harian |
+| **Fitur / Kolom Kunci** | `tanggal`, `wilayah`, `kategori`, `nilai_metrik` |
 
 ---
 
@@ -39,7 +39,7 @@ Gambarkan alur bagaimana data mengalir dari disk mentah hingga ke antarmuka peng
 
 ```mermaid
 flowchart TD
-    A[Dataset Mentah >1M Baris Parquet/CSV] --> B[DuckDB In-Process Analytics Engine]
+    A[Dataset Sintesis/Parquet >1M Baris] --> B[DuckDB In-Process Analytics Engine]
     B -->|Filter & Agregasi Cepat| C[Polars LazyFrame Transformation]
     C -->|Hasil Ringkas Terstruktur| D[Streamlit Caching Layer @st.cache_data]
     D --> E[Interactive UI Controls: Sidebar Widgets & Date Pickers]
@@ -52,15 +52,21 @@ flowchart TD
 ## 4. Rencana Pemrosesan Data & Strategi Caching
 
 ### 4.1 Peran DuckDB (SQL Engine)
-- Bagaimana data dibaca? (Contoh: pembacaan langsung direktori file Parquet berpartisi temporal).
-- Operasi analitik berat apa yang didelegasikan ke DuckDB? (Contoh: `SUMMARIZE`, window function running total, agregasi bulanan/wilayah).
+- Pada versi demonstrasi, dataset dibangkitkan melalui kueri DuckDB in-process dengan rentang satu sampai 1.200.000 baris.
+- Pada deployment data produksi, dataset dapat dibaca langsung melalui `read_parquet('data/raw/*.parquet')` atau `read_csv_auto(...)`.
+- DuckDB menangani pembangkitan dan agregasi SQL dasar; kueri distribusi kategori menggunakan `WITH`, `COUNT`, dan perhitungan persentase.
+- Kueri dapat diperluas dengan `SUMMARIZE`, agregasi bulanan, ranking `ROW_NUMBER()`, dan window function untuk running total.
 
 ### 4.2 Peran Polars (Transformasi Data)
-- Operasi apa yang dilakukan di Polars? (Contoh: pembuatan fitur lag, moving average, dekomposisi temporal, atau pivoting).
+- Polars menyimpan hasil terstruktur sebagai DataFrame berjenis, melakukan agregasi temporal, rolling mean 7 hari, filter sidebar, dan deteksi outlier IQR.
+- Transformasi dilakukan setelah agregasi agar data yang dikirim ke dashboard tetap ringkas.
+- Modul `src/queries.py` memusatkan transformasi reusable agar UI tidak berisi SQL atau logika analitik berulang.
 
 ### 4.3 Strategi Optimasi Memori & Caching Streamlit
-- Bagaimana mencegah aplikasi reload lambat saat pengguna mengubah filter? (Gunakan `@st.cache_data` pada fungsi kueri berat).
-- Batas memori cloud HuggingFace Spaces gratis adalah 16GB RAM; pastikan tidak menyimpan dataset mentah 1 juta baris langsung di memori Streamlit session state!
+- Fungsi pembangkitan data diberi `@st.cache_data`, sehingga pemrosesan awal hanya dijalankan sekali per proses aplikasi.
+- Filter wilayah, kategori, dan tanggal tetap mengoperasikan DataFrame terfilter, bukan mengunduh ulang data mentah.
+- Data mentah produksi sebaiknya disimpan sebagai Parquet terpartisi dan dibaca parsial; jangan memuat seluruh file besar ke session state.
+- Pilihan aggregate-on-demand dan cache kueri berat digunakan untuk menjaga penggunaan memori pada deployment gratis.
 
 ---
 
@@ -82,6 +88,6 @@ flowchart TD
 
 | Anggota Tim | Tanggung Jawab Utama di Phase 1 - 4 |
 |-------------|-------------------------------------|
-| Mahasiswa 1 | Desain arsitektur, data pipeline, dan integrasi Dockerfile |
-| Mahasiswa 2 | Penyusunan kueri analitik DuckDB dan optimasi partisi Parquet |
-| Mahasiswa 3 | Desain antarmuka Streamlit, visualisasi Plotly, dan deployment ke HF Spaces |
+| Angga Dwi Prasetyo | Desain arsitektur, data pipeline, dan integrasi Dockerfile |
+| Dino Alfian Zamri | Penyusunan kueri analitik DuckDB dan optimasi partisi Parquet |
+| Ferdhie Fadhilla Ardiansyah | Desain antarmuka Streamlit, visualisasi Plotly, dan deployment ke HF Spaces |

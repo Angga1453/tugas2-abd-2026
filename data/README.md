@@ -8,22 +8,17 @@ Folder ini digunakan untuk menempatkan dataset yang dipakai dalam dashboard anal
 
 ## Informasi Dataset Kelompok
 
-- **Nama Dataset:** [Isi nama dataset]
-- **Sumber Data:** [Tautan sumber resmi / URL portal]
-- **Ukuran File Mentah:** [Ukuran dalam MB / GB]
-- **Jumlah Baris:** [Jumlah baris data, minimal >500 MB atau >1 Juta Baris]
-- **Format File:** [CSV / Parquet]
+- **Nama Dataset:** Synthetic Indonesian Operational Metrics
+- **Sumber Data:** Dibangkitkan langsung oleh `app.py` untuk demonstrasi, bukan data real-world resmi
+- **Ukuran Data:** Sekitar 1.200.000 baris ketika data sintesis dimuat
+- **Jumlah Baris:** 1.200.000 baris
+- **Format File:** Tabel in-memory; mendukung ekspor Parquet/CSV
 
 ---
 
 ## Instruksi Pengunduhan & Penyiapan Data
 
-Tuliskan perintah atau script untuk mengunduh dataset secara otomatis:
-
-```bash
-# Contoh pengunduhan menggunakan curl / wget:
-# curl -L -o data/dataset_mentah.parquet https://url-sumber-data.com/data.parquet
-```
+Untuk menggunakan data produksi atau dataset resmi, unduh file ke `data/raw/` dan hubungkan melalui DuckDB reader. Folder `data/raw/` dan seluruh file `.csv`, `.parquet`, `.zip`, dan `.tar.gz` diabaikan oleh Git, sesuai `.gitignore`.
 
 ---
 
@@ -31,7 +26,7 @@ Tuliskan perintah atau script untuk mengunduh dataset secara otomatis:
 
 | Nama Kolom | Tipe Data | Deskripsi Makna Bisnis |
 |------------|:---------:|------------------------|
-| `timestamp` | Datetime | Waktu pencatatan observasi |
+| `tanggal` | Date | Tanggal pencatatan observasi |
 | `wilayah` | Utf8 | Nama provinsi / kota / stasiun |
 | `kategori` | Utf8 | Pengelompokan jenis data |
 | `nilai_metrik` | Float64 | Angka pengukuran utama |
