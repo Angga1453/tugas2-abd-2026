@@ -21,9 +21,9 @@ def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("wilayah").fill_null("Tidak diketahui"),
         pl.col("kategori").fill_null("Tidak diketahui"),
     )
-    median_value = cleaned["nilai_metrik"].filter(
+    median_value = cleaned.filter(
         pl.col("nilai_metrik").is_finite()
-    ).median()
+    )["nilai_metrik"].median()
     if median_value is None:
         raise ValueError("Tidak ada nilai metrik valid setelah pembersihan")
     cleaned = cleaned.with_columns(pl.col("nilai_metrik").fill_null(median_value))
