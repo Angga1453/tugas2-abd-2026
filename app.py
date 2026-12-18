@@ -11,6 +11,7 @@ import streamlit as st
 from src.data_pipeline import generate_demo_data
 from src.queries import deteksi_anomali_iqr_polars, hitung_moving_average_polars
 from src.quality import validate_and_clean
+from src.model import evaluate_anomaly_model
 
 
 st.set_page_config(
@@ -184,6 +185,23 @@ with tabs[3]:
     for number, insight in enumerate(insights, start=1):
         st.markdown(f"{number}. {insight}")
     st.caption("Insight dihitung ulang dari data yang sedang terfilter; bukan kesimpulan kausal.")
+
+    if "is_anomaly" in df.columns and df["is_anomaly"].n_unique() > 1:
+        st.divider()
+        st.subheader("Evaluasi model deteksi anomali — Isolation Forest")
+        st.caption("Evaluasi menggunakan sampel berlabel sintetis; label hanya menjadi target, bukan fitur.")
+        try:
+            model_metrics = evaluate_anomaly_model(df, sample_size=30_000)
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Precision", f"{model_metrics['precision']:.3f}")
+            m2.metric("Recall", f"{model_metrics['recall']:.3f}")
+            m3.metric("F1-score", f"{model_metrics['f1']:.3f}")
+            st.caption(
+                f"Sampel {model_metrics['sample_rows']:,} baris; "
+                f"train {model_metrics['train_rows']:,}; test {model_metrics['test_rows']:,}."
+            )
+        except ValueError as exc:
+            st.warning(f"Evaluasi model belum tersedia: {exc}")
 
 with tabs[4]:
     st.subheader("Cuplikan data tervalidasi")
