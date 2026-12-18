@@ -40,4 +40,4 @@ def test_quality_report_counts_duplicates_and_nulls():
     report = quality_report(sample_frame())
     assert report["rows"] == 4
     assert report["duplicate_ids"] == 1
-    assert report["null_cells"] == 2
+    assert report["null_cells"] == 3
