@@ -1,6 +1,8 @@
 from datetime import date
 from pathlib import Path
 import os
+import shutil
+import urllib.request
 
 import duckdb
 import polars as pl
@@ -28,12 +30,42 @@ st.caption(
 )
 
 
-@st.cache_data(show_spinner="Memuat dataset Parquet / data demonstrasi...")
+def resolve_dataset_path() -> Path | None:
+    """Resolve a local Parquet file or download a public Parquet URL to temporary storage."""
+    local_path = Path(
+        os.getenv("DATASET_PARQUET_PATH", "data/processed/metrik_operasional.parquet")
+    )
+    if local_path.is_file():
+        return local_path
+
+    dataset_url = os.getenv("DATASET_PARQUET_URL", "").strip()
+    if dataset_url:
+        if not dataset_url.startswith(("https://", "http://")):
+            raise ValueError("DATASET_PARQUET_URL harus berupa URL HTTP(S).")
+
+        cache_path = Path("/tmp/metrik_operasional_remote.parquet")
+        if not cache_path.is_file():
+            request = urllib.request.Request(
+                dataset_url, headers={"User-Agent": "metrik-operasional-dashboard/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=120) as response:
+                with cache_path.open("wb") as output:
+                    shutil.copyfileobj(response, output)
+        return cache_path
+
+    return None
+
+
+@st.cache_data(show_spinner="Memuat dataset Parquet...")
 def load_data() -> pl.DataFrame:
-    parquet_path = os.getenv("DATASET_PARQUET_PATH", "data/processed/metrik_operasional.parquet")
-    path = Path(parquet_path)
-    if path.exists():
+    path = resolve_dataset_path()
+    if path is not None:
         frame = pl.read_parquet(path)
+    elif os.getenv("RENDER", "").lower() == "true":
+        raise FileNotFoundError(
+            "Dataset belum dikonfigurasi. Tambahkan DATASET_PARQUET_URL "
+            "pada Environment Variables layanan Render."
+        )
     else:
         frame = generate_demo_data()
     return validate_and_clean(frame)
