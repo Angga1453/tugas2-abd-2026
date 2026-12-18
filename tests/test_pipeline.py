@@ -7,7 +7,9 @@ from src.queries import deteksi_anomali_iqr_polars, hitung_moving_average_polars
 def test_generate_demo_data_schema():
     df = generate_demo_data(10_000)
     assert df.height == 10_000
-    assert set(df.columns) == {"wilayah", "id", "tanggal", "nilai_metrik", "kategori"}
+    assert set(df.columns) == {
+        "id", "tanggal", "wilayah", "kategori", "nilai_metrik", "is_anomaly"
+    }
 
 
 def test_moving_average_adds_column():
