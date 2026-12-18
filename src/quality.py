@@ -9,9 +9,14 @@ def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
     if missing:
         raise ValueError(f"Kolom wajib tidak ditemukan: {sorted(missing)}")
 
+    date_expr = (
+        pl.col("tanggal").str.to_date(strict=False)
+        if df.schema["tanggal"] == pl.String
+        else pl.col("tanggal").cast(pl.Date, strict=False)
+    )
     cleaned = df.with_columns(
         pl.col("nilai_metrik").cast(pl.Float64, strict=False),
-        pl.col("tanggal").cast(pl.Date, strict=False),
+        date_expr.alias("tanggal"),
         pl.col("wilayah").cast(pl.String, strict=False),
         pl.col("kategori").cast(pl.String, strict=False),
     ).filter(pl.col("id").is_not_null() & pl.col("tanggal").is_not_null())
