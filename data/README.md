@@ -1,32 +1,29 @@
-# Panduan Dataset — Tugas 2 (Data Product)
+# Dataset — Pemantauan Metrik Operasional Indonesia
 
-Folder ini digunakan untuk menempatkan dataset yang dipakai dalam dashboard analitik.
+Dataset pada proyek ini merupakan **data sintetis/demonstrasi**, bukan data resmi pemerintah atau data operasional perusahaan nyata.
 
-> **PENTING:** Jangan pernah melakukan `git commit` atau `git push` file dataset besar (>100MB) langsung ke repository GitHub! File data besar harus diabaikan melalui `.gitignore`.
+## Pembuatan
 
----
+Jalankan dari root repository:
 
-## Informasi Dataset Kelompok
+```bash
+python scripts/build_dataset.py --output data/processed/metrik_operasional.parquet --rows 1200000
+```
 
-- **Nama Dataset:** Synthetic Indonesian Operational Metrics
-- **Sumber Data:** Dibangkitkan langsung oleh `app.py` untuk demonstrasi, bukan data real-world resmi
-- **Ukuran Data:** Sekitar 1.200.000 baris ketika data sintesis dimuat
-- **Jumlah Baris:** 1.200.000 baris
-- **Format File:** Tabel in-memory; mendukung ekspor Parquet/CSV
+Skrip menggunakan DuckDB untuk membangun dan menulis Parquet terkompresi Zstandard. Dataset berisi lebih dari satu juta baris dan kolom:
+- `id`: identifier baris.
+- `tanggal`: tanggal sintetis.
+- `wilayah`: satu dari delapan wilayah simulasi.
+- `kategori`: salah satu dari tiga kategori.
+- `nilai_metrik`: nilai numerik sintetis non-negatif.
+- `is_anomaly`: label ground-truth untuk anomali sintetis yang disisipkan secara deterministik.
 
----
+## Dashboard
 
-## Instruksi Pengunduhan & Penyiapan Data
+Secara default aplikasi mencari `data/processed/metrik_operasional.parquet`. Lokasi alternatif dapat diberikan melalui environment variable `DATASET_PARQUET_PATH`. Jika file belum tersedia, aplikasi menggunakan generator data demonstrasi in-memory.
 
-Untuk menggunakan data produksi atau dataset resmi, unduh file ke `data/raw/` dan hubungkan melalui DuckDB reader. Folder `data/raw/` dan seluruh file `.csv`, `.parquet`, `.zip`, dan `.tar.gz` diabaikan oleh Git, sesuai `.gitignore`.
+Jangan commit file Parquet besar ke Git. Simpan dataset pada HuggingFace Datasets atau penyimpanan yang ditentukan dosen, lalu unduh/letakkan file Parquet sebelum deployment.
 
----
+## Kualitas dan etika data
 
-## Skema Struktur Kolom Data
-
-| Nama Kolom | Tipe Data | Deskripsi Makna Bisnis |
-|------------|:---------:|------------------------|
-| `tanggal` | Date | Tanggal pencatatan observasi |
-| `wilayah` | Utf8 | Nama provinsi / kota / stasiun |
-| `kategori` | Utf8 | Pengelompokan jenis data |
-| `nilai_metrik` | Float64 | Angka pengukuran utama |
+Data tidak merepresentasikan individu, transaksi, instansi, atau kondisi wilayah nyata. Jangan menafsirkan angka sebagai indikator resmi atau membuat klaim kebijakan berdasarkan data sintetis.
