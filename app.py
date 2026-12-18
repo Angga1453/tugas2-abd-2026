@@ -61,7 +61,7 @@ def load_data() -> pl.DataFrame:
     path = resolve_dataset_path()
     if path is not None:
         frame = pl.read_parquet(path)
-    elif os.getenv("RENDER", "").lower() == "true":
+    elif os.getenv("APP_ENV", "local").lower() == "production":
         raise FileNotFoundError(
             "Dataset belum dikonfigurasi. Tambahkan DATASET_PARQUET_URL "
             "pada Environment Variables layanan Render."
