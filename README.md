@@ -10,28 +10,37 @@ Dashboard analitik interaktif untuk tugas Analisis Big Data. Project menggunakan
 - Validasi skema, konversi tipe, penanganan nilai kosong, dan penghapusan ID duplikat dengan Polars.
 - Query/agregasi DuckDB dan transformasi Polars.
 - Dashboard Streamlit dengan filter wilayah, kategori, dan tanggal.
-- Enam visualisasi: tren harian + moving average, box plot, pie chart, histogram, heatmap, dan ranking wilayah.
-- Lima insight deskriptif yang dihitung dari filter aktif.
-- Deteksi pencilan IQR.
-- Evaluasi Isolation Forest dengan train/test split serta precision, recall, dan F1 terhadap label anomali sintetis.
+- Enam visualisasi, lima insight deskriptif, deteksi pencilan IQR, dan evaluasi Isolation Forest.
 - Pengujian otomatis melalui pytest dan GitHub Actions.
-
-## Teknologi
-
-Python 3.12, Streamlit, DuckDB, Polars, PyArrow, Plotly, scikit-learn, pytest, dan Ruff.
 
 ## Menjalankan secara lokal
 
 ```bash
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/build_dataset.py --output data/processed/metrik_operasional.parquet --rows 1200000
 streamlit run app.py
 ```
 
-Jika file Parquet tidak tersedia, aplikasi menggunakan generator demo in-memory. Untuk deployment, siapkan file Parquet pada storage eksternal dan atur `DATASET_PARQUET_PATH` agar menunjuk file yang tersedia pada runtime.
+Jika file Parquet lokal tersedia, aplikasi membacanya melalui `DATASET_PARQUET_PATH`. Jika tidak ada, aplikasi lokal menggunakan generator data demonstrasi.
+
+## Deployment ke Render
+
+Repository ini menyediakan `render.yaml` untuk membuat **Render Web Service** berbasis Docker.
+
+1. Pastikan tim/dosen menyetujui Render sebagai pengganti Streamlit Community Cloud jika instruksi penilaian secara eksplisit mewajibkan Community Cloud.
+2. Buat Dataset Repository publik di Hugging Face dan unggah file Parquet hasil `scripts/build_dataset.py`.
+3. Salin URL unduhan langsung file Parquet (gunakan URL `resolve/main/...`, bukan halaman preview dataset).
+4. Di Render, pilih **New → Blueprint** dan hubungkan repository GitHub ini.
+5. Saat diminta, isi `DATASET_PARQUET_URL` dengan URL unduhan Parquet publik.
+6. Deploy dan tunggu health check `/_stcore/health` berhasil.
+7. Tambahkan URL aplikasi Render dan URL dataset Hugging Face ke README setelah keduanya terverifikasi.
+
+Aplikasi mengunduh Parquet ke penyimpanan sementara `/tmp` saat startup. File tersebut dapat hilang ketika instance restart, sehingga aplikasi akan mengunduh ulang dari URL dataset. Jangan mengandalkan filesystem Render Free untuk penyimpanan permanen.
+
+**Catatan kapasitas:** Render Free memiliki keterbatasan memori dan instance dapat tidur saat tidak menerima trafik. Dataset yang sangat besar dapat menyebabkan aplikasi kehabisan memori, terutama saat dashboard mengonversi seluruh data ke Pandas untuk visualisasi. Ukuran file dan pemakaian memori wajib diuji setelah dataset tersedia.
 
 ## Evaluasi model
 
@@ -39,7 +48,7 @@ Jika file Parquet tidak tersedia, aplikasi menggunakan generator demo in-memory.
 python scripts/evaluate_model.py --input data/processed/metrik_operasional.parquet --sample-size 100000
 ```
 
-Label `is_anomaly` hanya dipakai sebagai target evaluasi, bukan sebagai fitur model. Hasil metrik bergantung pada data dan random seed yang digunakan. Evaluasi ini mengukur kemampuan mendeteksi anomali buatan pada data sintetis, bukan kinerja pada kejadian dunia nyata.
+Label `is_anomaly` hanya dipakai sebagai target evaluasi, bukan sebagai fitur model. Evaluasi ini mengukur kemampuan mendeteksi anomali buatan pada data sintetis, bukan kinerja pada kejadian dunia nyata.
 
 ## Pengujian dan kualitas kode
 
@@ -55,34 +64,18 @@ GitHub Actions menjalankan kompilasi, linting, dan tes pada push serta pull requ
 
 ```bash
 docker build -t metrik-operasional .
-docker run --rm -p 8501:8501 metrik-operasional
+docker run --rm -p 8501:10000 metrik-operasional
 ```
 
 Buka `http://localhost:8501`.
 
-## Deployment dan dataset
+## Dataset, privasi, dan etika
 
-- **Dashboard Streamlit Community Cloud:** belum dideploy; URL perlu ditambahkan setelah pemilik repository menyelesaikan deployment.
-- **HuggingFace Datasets:** belum dipublikasikan; URL dataset perlu ditambahkan setelah upload.
-- HuggingFace digunakan untuk hosting dataset Parquet, bukan sebagai platform dashboard pada instruksi deployment terbaru.
-
-Langkah yang membutuhkan akun pemilik:
-1. Buat dataset repository pada HuggingFace dan unggah Parquet (atau gunakan mekanisme storage yang ditetapkan dosen).
-2. Deploy repository ini ke Streamlit Community Cloud.
-3. Atur path dataset atau secrets/URL yang diperlukan pada konfigurasi deployment.
-4. Masukkan URL dashboard dan dataset di bagian tautan produk di atas.
-
-## Lima insight
-
-Lima insight dihitung dinamis pada tab Insight dari kombinasi filter aktif: kategori dengan catatan terbanyak, wilayah dengan rata-rata tertinggi, wilayah dengan rata-rata terendah, hari dengan rata-rata tertinggi, dan hari dengan rata-rata terendah. Angka aktual muncul pada dashboard setelah dataset dimuat; tidak dicantumkan sebagai klaim statis di README.
-
-## Privasi, etika, dan UU PDP
-
-Data yang digunakan adalah data sintetis dan tidak memuat data pribadi nyata. Jika dataset diganti dengan data nyata, tim wajib memastikan dasar pemrosesan yang sah, minimisasi data, pembatasan akses, keamanan penyimpanan, dan kepatuhan terhadap UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Jangan mengunggah data pribadi atau data rahasia ke repository publik.
+Dataset saat ini bersifat sintetis dan tidak memuat data pribadi nyata. Jika dataset diganti dengan data nyata, tim wajib memastikan dasar pemrosesan yang sah, minimisasi data, pembatasan akses, keamanan penyimpanan, dan kepatuhan terhadap UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Jangan mengunggah data pribadi atau data rahasia ke repository publik.
 
 ## Anggota kelompok dan kontribusi
 
-Nama, NIM, dan akun GitHub tercantum pada [identitas.md](identitas.md). Pembagian peran perlu disepakati dan dikonfirmasi seluruh anggota sebelum final submission; jangan menyimpulkan peran hanya dari riwayat commit.
+Nama, NIM, dan akun GitHub tercantum pada [identitas.md](identitas.md). Pembagian peran perlu disepakati dan dikonfirmasi seluruh anggota sebelum final submission.
 
 ## Video demo
 
