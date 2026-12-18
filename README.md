@@ -1,151 +1,93 @@
----
-title: Dashboard Analitik Big Data
-emoji: 📊
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 8501
-pinned: false
----
+# Pemantauan Metrik Operasional Indonesia
 
-> **Catatan:** Blok YAML di atas adalah konfigurasi HuggingFace Spaces (Docker, port 8501). Biarkan tetap berada di baris paling atas README; ubah `title` sesuai nama produk data tim.
+Dashboard analitik interaktif untuk tugas Analisis Big Data. Project menggunakan Python, DuckDB, Polars, Streamlit, dan Plotly untuk memproses serta mengeksplorasi dataset sintetis berukuran lebih dari satu juta baris.
 
-# Tugas 2: Data Product — Dashboard Analitik Interaktif
+> **Penting tentang data:** dataset yang dihasilkan project ini bersifat sintetis/demonstrasi. Data bukan statistik resmi pemerintah, bukan catatan operasional perusahaan, dan tidak boleh ditafsirkan sebagai gambaran kondisi nyata Indonesia.
 
-Template repositori tim untuk **Tugas 2** mata kuliah **Analisis Big Data** (S1 Teknik Informatika / Sistem Informasi).
+## Fitur
 
----
+- Pembuatan dataset sintetis >1.000.000 baris langsung ke Parquet menggunakan DuckDB.
+- Validasi skema, konversi tipe, penanganan nilai kosong, dan penghapusan ID duplikat dengan Polars.
+- Query/agregasi DuckDB dan transformasi Polars.
+- Dashboard Streamlit dengan filter wilayah, kategori, dan tanggal.
+- Enam visualisasi: tren harian + moving average, box plot, pie chart, histogram, heatmap, dan ranking wilayah.
+- Lima insight deskriptif yang dihitung dari filter aktif.
+- Deteksi pencilan IQR.
+- Evaluasi Isolation Forest dengan train/test split serta precision, recall, dan F1 terhadap label anomali sintetis.
+- Pengujian otomatis melalui pytest dan GitHub Actions.
 
-## Informasi Umum
+## Teknologi
 
-| Parameter | Keterangan |
-|-----------|------------|
-| **Tipe Tugas** | Kelompok (2–3 Mahasiswa) |
-| **Diumumkan** | Pertemuan 8 (Phase 1); repositori dibagikan Pertemuan 9 |
-| **Platform Pengumpulan** | GitHub (fork dari [`UMM-GURU/tugas2-abd-2026`](https://github.com/UMM-GURU/tugas2-abd-2026)) & HuggingFace Spaces |
-| **Bobot Penilaian** | 35% dari Nilai Akhir Mata Kuliah |
-| **Deadline Final** | Minggu 14 |
+Python 3.12, Streamlit, DuckDB, Polars, PyArrow, Plotly, scikit-learn, pytest, dan Ruff.
 
----
-
-## Tahapan Milestone Pengerjaan (Incremental Milestones)
-
-| Fase | Diberikan | Target Check-in | Deliverable Utama |
-|------|:---------:|:---------------:|-------------------|
-| **Phase 1: Pitch dan Architecture** | Pertemuan 8 | Pertemuan 10 | Pembentukan tim, fork repositori dan pengisian `identitas.md`, pengajuan proposal topik dan skema arsitektur data di `docs/architecture.md`. |
-| **Phase 2: Data Pipeline dan Query Engine** | Pertemuan 10 | Pertemuan 11 | Integrasi DuckDB/Polars backend, skrip ekstraksi data dan caching efisien siap dihubungkan ke Streamlit. |
-| **Phase 3: Streamlit UI dan Staging Space** | Pertemuan 11 | Pertemuan 12 | Prototype dashboard live di HuggingFace Spaces (staging), pengujian interaktivitas widget dan chart Plotly. |
-| **Final Release dan Presentasi** | Pertemuan 12 | Minggu 14 | Final deployment production, video demo 3–5 menit, penyelesaian laporan `README.md`. Presentasi tim bergiliran mulai Minggu 12/13, selesai paling lambat Minggu 14. |
-
----
-
-## Persiapan GitHub
-
-### 1. Fork Repositori Tugas (oleh satu anggota)
-
-Salah satu anggota (ketua kelompok) melakukan fork repositori berikut ke akun GitHub-nya:
-
-https://github.com/UMM-GURU/tugas2-abd-2026
-
-1. Login ke GitHub dan buka repositori di atas.
-2. Klik tombol **Fork** di pojok kanan atas.
-3. Hasil fork akan berada di `https://github.com/USERNAME-KETUA/tugas2-abd-2026`.
-
-### 2. Tambahkan Anggota Lain sebagai Collaborator
-
-Pada repositori hasil fork, buka **Settings → Collaborators → Add people**, lalu undang akun GitHub anggota lain. Setiap anggota wajib menerima undangan tersebut agar dapat melakukan push.
-
-### 3. Clone Repositori
-
-Setiap anggota melakukan clone repositori hasil fork milik ketua:
+## Menjalankan secara lokal
 
 ```bash
-git clone https://github.com/USERNAME-KETUA/tugas2-abd-2026.git
-cd tugas2-abd-2026
-```
-
-### 4. Isi `identitas.md`
-
-Isi nama, NIM, dan akun GitHub seluruh anggota pada file [`identitas.md`](identitas.md), lalu commit dan push sebagai commit pertama kelompok:
-
-```bash
-git add identitas.md
-git commit -m "Isi identitas kelompok"
-git push origin main
-```
-
-Kontribusi setiap anggota dinilai dari riwayat commit, jadi pastikan akun GitHub yang dicantumkan sama dengan akun yang digunakan untuk commit.
-
----
-
-## Anggota Kelompok dan Peran
-
-Identitas lengkap (nama, NIM, akun GitHub) dicantumkan di [`identitas.md`](identitas.md). Tabel berikut menjelaskan pembagian peran:
-
-| No | Nama | Peran / Kontribusi Utama |
-|:--:|------|--------------------------|
-| 1 | Angga Dwi Prasetyo | Lead Architect / Data Pipeline |
-| 2 | Dino Alfian Zamri | Backend Query / DuckDB Engine |
-| 3 | Ferdhie Fadhilla Ardiansyah | Frontend Streamlit / Visualisasi |
-
----
-
-## Tautan Produk Data
-
-- **Live Dashboard (HuggingFace Spaces):** Belum dideploy — URL belum disediakan
-- **Video Demo (3–5 Menit):** Belum dibuat — disiapkan setelah staging/production stabil
-
-## Nama Produk
-
-**Pemantauan Metrik Operasional Indonesia**
-
-Dashboard mensimulasikan 1.200.000 pencatatan operasional lintas delapan wilayah, tiga kategori, dan rentang waktu 2024–2026. Pengguna dapat memfilter wilayah, kategori, dan tanggal; melihat tren harian beserta moving average 7 hari; membandingkan distribusi; ranking wilayah; mendeteksi pencilan IQR; serta mengunduh hasil CSV.
-
----
-
-## Prasyarat dan Menjalankan Dashboard Secara Lokal
-
-### 1. Menjalankan Langsung dengan Python (Lokal)
-```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/build_dataset.py --output data/processed/metrik_operasional.parquet --rows 1200000
 streamlit run app.py
 ```
-Akses dashboard di browser melalui: `http://localhost:8501`
 
-### 2. Menjalankan di Lingkungan Docker
+Jika file Parquet tidak tersedia, aplikasi menggunakan generator demo in-memory. Untuk deployment, siapkan file Parquet pada storage eksternal dan atur `DATASET_PARQUET_PATH` agar menunjuk file yang tersedia pada runtime.
+
+## Evaluasi model
+
 ```bash
-docker build -t bigdata-dashboard .
-docker run -p 8501:8501 bigdata-dashboard
+python scripts/evaluate_model.py --input data/processed/metrik_operasional.parquet --sample-size 100000
 ```
 
----
+Label `is_anomaly` hanya dipakai sebagai target evaluasi, bukan sebagai fitur model. Hasil metrik bergantung pada data dan random seed yang digunakan. Evaluasi ini mengukur kemampuan mendeteksi anomali buatan pada data sintetis, bukan kinerja pada kejadian dunia nyata.
 
-## Struktur Folder Repositori
+## Pengujian dan kualitas kode
 
-```text
-.
-├── .github/
-│   └── workflows/
-│       └── lint_check.yml       # Pemeriksaan otomatis GitHub Actions
-├── data/
-│   └── README.md                # Petunjuk pengunduhan dataset besar
-├── docs/
-│   └── architecture.md          # Dokumen Pitch & Arsitektur Data Product (Phase 1)
-├── src/
-│   └── queries.py               # Modul kueri DuckDB dan transformasi Polars
-├── app.py                       # Skrip utama aplikasi Streamlit
-├── Dockerfile                   # Konfigurasi container
-├── identitas.md                 # Nama, NIM, dan akun GitHub anggota
-├── requirements.txt             # Daftar pustaka Python
-└── README.md                    # Laporan utama proyek tim
+```bash
+pytest -q
+ruff check app.py src scripts tests --select=E9,F63,F7,F82
+python -m compileall -q app.py src scripts
 ```
 
----
+GitHub Actions menjalankan kompilasi, linting, dan tes pada push serta pull request.
 
-## Pernyataan Penggunaan AI (AI Disclosure Statement)
+## Docker lokal
 
-Wajib diisi oleh seluruh kelompok:
-- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** Ya
-- **Jika Ya, sebutkan alat yang digunakan:** GitHub Copilot dan model AI pada VS Code/Copilot SDK
-- **Komponen mana yang dibantu AI:** Penyusunan struktur dashboard, integrasi DuckDB/Polars, visualisasi Plotly, dokumentasi arsitektur, dan pemeriksaan kode
-- **Komitmen Tim:** Seluruh anggota bertanggung jawab mempelajari, menjalankan, dan mampu menjelaskan kode serta fungsionalitas aplikasi saat evaluasi/presentasi.
+```bash
+docker build -t metrik-operasional .
+docker run --rm -p 8501:8501 metrik-operasional
+```
+
+Buka `http://localhost:8501`.
+
+## Deployment dan dataset
+
+- **Dashboard Streamlit Community Cloud:** belum dideploy; URL perlu ditambahkan setelah pemilik repository menyelesaikan deployment.
+- **HuggingFace Datasets:** belum dipublikasikan; URL dataset perlu ditambahkan setelah upload.
+- HuggingFace digunakan untuk hosting dataset Parquet, bukan sebagai platform dashboard pada instruksi deployment terbaru.
+
+Langkah yang membutuhkan akun pemilik:
+1. Buat dataset repository pada HuggingFace dan unggah Parquet (atau gunakan mekanisme storage yang ditetapkan dosen).
+2. Deploy repository ini ke Streamlit Community Cloud.
+3. Atur path dataset atau secrets/URL yang diperlukan pada konfigurasi deployment.
+4. Masukkan URL dashboard dan dataset di bagian tautan produk di atas.
+
+## Lima insight
+
+Lima insight dihitung dinamis pada tab Insight dari kombinasi filter aktif: kategori dengan catatan terbanyak, wilayah dengan rata-rata tertinggi, wilayah dengan rata-rata terendah, hari dengan rata-rata tertinggi, dan hari dengan rata-rata terendah. Angka aktual muncul pada dashboard setelah dataset dimuat; tidak dicantumkan sebagai klaim statis di README.
+
+## Privasi, etika, dan UU PDP
+
+Data yang digunakan adalah data sintetis dan tidak memuat data pribadi nyata. Jika dataset diganti dengan data nyata, tim wajib memastikan dasar pemrosesan yang sah, minimisasi data, pembatasan akses, keamanan penyimpanan, dan kepatuhan terhadap UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Jangan mengunggah data pribadi atau data rahasia ke repository publik.
+
+## Anggota kelompok dan kontribusi
+
+Nama, NIM, dan akun GitHub tercantum pada [identitas.md](identitas.md). Pembagian peran perlu disepakati dan dikonfirmasi seluruh anggota sebelum final submission; jangan menyimpulkan peran hanya dari riwayat commit.
+
+## Video demo
+
+Belum tersedia. Tim perlu merekam video berdurasi 3–5 menit yang memperlihatkan filter, visualisasi, insight, alur dataset, dan hasil pengujian/model.
+
+## Pernyataan penggunaan AI
+
+Project ini dibantu AI untuk penyusunan dan peninjauan kode, pengembangan pipeline, visualisasi, pengujian, dan dokumentasi. Seluruh anggota tim wajib memeriksa, menjalankan, memahami, dan mampu menjelaskan implementasi akhir sesuai ketentuan dosen.
