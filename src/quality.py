@@ -4,7 +4,7 @@ REQUIRED_COLUMNS = {"id", "tanggal", "wilayah", "kategori", "nilai_metrik"}
 
 
 def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
-    """Validate required fields, remove duplicate IDs, and handle missing values."""
+    """Validate schema, normalize types, remove duplicate IDs, and impute nulls."""
     missing = REQUIRED_COLUMNS.difference(df.columns)
     if missing:
         raise ValueError(f"Kolom wajib tidak ditemukan: {sorted(missing)}")
@@ -21,13 +21,17 @@ def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("wilayah").fill_null("Tidak diketahui"),
         pl.col("kategori").fill_null("Tidak diketahui"),
     )
-    median_value = cleaned["nilai_metrik"].median()
+    median_value = cleaned["nilai_metrik"].filter(
+        pl.col("nilai_metrik").is_finite()
+    ).median()
     if median_value is None:
         raise ValueError("Tidak ada nilai metrik valid setelah pembersihan")
     cleaned = cleaned.with_columns(pl.col("nilai_metrik").fill_null(median_value))
 
     invalid = cleaned.filter(
-        (pl.col("nilai_metrik") < 0) | (~pl.col("nilai_metrik").is_finite())
+        pl.col("nilai_metrik").is_null()
+        | (~pl.col("nilai_metrik").is_finite())
+        | (pl.col("nilai_metrik") < 0)
     )
     if invalid.height:
         raise ValueError("nilai_metrik harus berupa angka finite dan tidak negatif")
@@ -35,9 +39,10 @@ def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def quality_report(df: pl.DataFrame) -> dict[str, int]:
-    """Return row, duplicate-ID, and null-cell counts for a dataset."""
+    """Return basic data-quality counts before cleaning."""
+    duplicate_ids = df.height - df.select(pl.col("id").n_unique()).item()
     return {
         "rows": df.height,
-        "duplicate_ids": df.height - df.select(pl.col("id").n_unique()).item(),
+        "duplicate_ids": duplicate_ids,
         "null_cells": sum(df.null_count().row(0)),
     }
