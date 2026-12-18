@@ -1,6 +1,7 @@
 import polars as pl
 import pytest
-from src.quality import validate_and_clean
+
+from src.quality import quality_report, validate_and_clean
 
 
 def sample_frame():
@@ -27,6 +28,16 @@ def test_missing_required_column_raises():
 
 
 def test_negative_metric_raises():
-    frame = sample_frame().filter(pl.col("id") != 1).with_columns(pl.lit(-1.0).alias("nilai_metrik"))
+    frame = pl.DataFrame({
+        "id": [1], "tanggal": ["2026-01-01"], "wilayah": ["A"],
+        "kategori": ["X"], "nilai_metrik": [-1.0],
+    })
     with pytest.raises(ValueError, match="tidak negatif"):
         validate_and_clean(frame)
+
+
+def test_quality_report_counts_duplicates_and_nulls():
+    report = quality_report(sample_frame())
+    assert report["rows"] == 4
+    assert report["duplicate_ids"] == 1
+    assert report["null_cells"] == 2
