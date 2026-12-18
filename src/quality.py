@@ -1,0 +1,43 @@
+import polars as pl
+
+REQUIRED_COLUMNS = {"id", "tanggal", "wilayah", "kategori", "nilai_metrik"}
+
+
+def validate_and_clean(df: pl.DataFrame) -> pl.DataFrame:
+    """Validate required fields, remove duplicate IDs, and handle missing values."""
+    missing = REQUIRED_COLUMNS.difference(df.columns)
+    if missing:
+        raise ValueError(f"Kolom wajib tidak ditemukan: {sorted(missing)}")
+
+    cleaned = df.with_columns(
+        pl.col("nilai_metrik").cast(pl.Float64, strict=False),
+        pl.col("tanggal").cast(pl.Date, strict=False),
+        pl.col("wilayah").cast(pl.String, strict=False),
+        pl.col("kategori").cast(pl.String, strict=False),
+    ).filter(pl.col("id").is_not_null() & pl.col("tanggal").is_not_null())
+
+    cleaned = cleaned.unique(subset=["id"], keep="first", maintain_order=True)
+    cleaned = cleaned.with_columns(
+        pl.col("wilayah").fill_null("Tidak diketahui"),
+        pl.col("kategori").fill_null("Tidak diketahui"),
+    )
+    median_value = cleaned["nilai_metrik"].median()
+    if median_value is None:
+        raise ValueError("Tidak ada nilai metrik valid setelah pembersihan")
+    cleaned = cleaned.with_columns(pl.col("nilai_metrik").fill_null(median_value))
+
+    invalid = cleaned.filter(
+        (pl.col("nilai_metrik") < 0) | (~pl.col("nilai_metrik").is_finite())
+    )
+    if invalid.height:
+        raise ValueError("nilai_metrik harus berupa angka finite dan tidak negatif")
+    return cleaned.sort("tanggal")
+
+
+def quality_report(df: pl.DataFrame) -> dict[str, int]:
+    """Return row, duplicate-ID, and null-cell counts for a dataset."""
+    return {
+        "rows": df.height,
+        "duplicate_ids": df.height - df.select(pl.col("id").n_unique()).item(),
+        "null_cells": sum(df.null_count().row(0)),
+    }
