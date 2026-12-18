@@ -7,5 +7,7 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /_stcore/health
     envVars:
+      - key: APP_ENV
+        value: production
       - key: DATASET_PARQUET_URL
         sync: false
