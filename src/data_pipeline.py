@@ -33,7 +33,7 @@ def generate_demo_data(row_count: int = 1_200_000) -> pl.DataFrame:
         FROM range(?)
     """
     try:
-        arrow_table = con.execute(query, [row_count]).fetch_arrow_table()
+        arrow_table = con.sql(query, params=[row_count]).to_arrow_table()
         return pl.from_arrow(arrow_table)
     finally:
         con.close()
