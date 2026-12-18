@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tugas2-abd-dashboard
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: DATASET_PARQUET_URL
+        sync: false
