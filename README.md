@@ -4,6 +4,14 @@ Dashboard analitik interaktif untuk tugas Analisis Big Data. Project menggunakan
 
 > **Penting tentang data:** dataset yang dihasilkan project ini bersifat sintetis/demonstrasi. Data bukan statistik resmi pemerintah, bukan catatan operasional perusahaan, dan tidak boleh ditafsirkan sebagai gambaran kondisi nyata Indonesia.
 
+## Aplikasi dan dataset
+
+- **Dashboard live:** https://tugas2-abd-dashboard.onrender.com
+- **Hugging Face Dataset:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset
+- **File Parquet:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset/resolve/main/metrik_operasional.parquet
+
+Aplikasi di-host pada Render. Instance gratis dapat mengalami cold start setelah tidak menerima trafik, sehingga pemuatan pertama mungkin membutuhkan waktu lebih lama.
+
 ## Fitur
 
 - Pembuatan dataset sintetis >1.000.000 baris langsung ke Parquet menggunakan DuckDB.
@@ -31,12 +39,11 @@ Jika file Parquet lokal tersedia, aplikasi membacanya melalui `DATASET_PARQUET_P
 Repository ini menyediakan `render.yaml` untuk membuat **Render Web Service** berbasis Docker.
 
 1. Pastikan tim/dosen menyetujui Render sebagai pengganti Streamlit Community Cloud jika instruksi penilaian secara eksplisit mewajibkan Community Cloud.
-2. Buat Dataset Repository publik di Hugging Face dan unggah file Parquet hasil `scripts/build_dataset.py`.
-3. Salin URL unduhan langsung file Parquet (gunakan URL `resolve/main/...`, bukan halaman preview dataset).
-4. Di Render, pilih **New → Blueprint** dan hubungkan repository GitHub ini.
-5. Saat diminta, isi `DATASET_PARQUET_URL` dengan URL unduhan Parquet publik.
-6. Deploy dan tunggu health check `/_stcore/health` berhasil.
-7. Tambahkan URL aplikasi Render dan URL dataset Hugging Face ke README setelah keduanya terverifikasi.
+2. Dataset Parquet dipublikasikan pada Hugging Face Dataset Repository (tautan di atas).
+3. Di Render, pilih **New → Blueprint** dan hubungkan repository GitHub ini.
+4. Isi `DATASET_PARQUET_URL` dengan URL unduhan langsung Parquet yang tercantum di atas.
+5. Deploy dan pastikan health check `/_stcore/health` berhasil.
+6. Akses aplikasi melalui tautan dashboard live di bagian **Aplikasi dan dataset**.
 
 Aplikasi mengunduh Parquet ke penyimpanan sementara `/tmp` saat startup. File tersebut dapat hilang ketika instance restart, sehingga aplikasi akan mengunduh ulang dari URL dataset. Jangan mengandalkan filesystem Render Free untuk penyimpanan permanen.
 
