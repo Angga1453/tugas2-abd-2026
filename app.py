@@ -319,7 +319,8 @@ with tabs[1]:
     with c2:
         fig = go.Figure()
         for category in category_summary["kategori"].to_list():
-            values = filtered.filter(pl.col("kategori") == category)["nilai_metrik"].to_list()
+            category_values = filtered.filter(pl.col("kategori") == category)["nilai_metrik"]
+            values = category_values.sample(n=min(10_000, category_values.len()), seed=42).to_list()
             fig.add_trace(go.Box(y=values, name=category, boxpoints=False))
         fig.update_layout(**chart_layout("Sebaran nilai menurut kategori"), yaxis_title="Nilai metrik", showlegend=False)
         st.plotly_chart(fig, use_container_width=True)
@@ -328,7 +329,7 @@ with tabs[1]:
     with c3:
         fig = go.Figure()
         fig.add_trace(go.Histogram(
-            x=filtered["nilai_metrik"].to_list(), nbinsx=30,
+            x=filtered["nilai_metrik"].sample(n=min(50_000, total_rows), seed=42).to_list(), nbinsx=30,
             marker={"color": "#4776A8", "line": {"color": "#FFFFFF", "width": .5}},
             hovertemplate="Rentang nilai: %{x}<br>Frekuensi: %{y}<extra></extra>",
         ))
