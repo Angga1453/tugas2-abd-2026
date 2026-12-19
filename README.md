@@ -10,7 +10,7 @@ Dashboard analitik interaktif untuk tugas Analisis Big Data. Project menggunakan
 - **Hugging Face Dataset:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset
 - **File Parquet:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset/resolve/main/metrik_operasional.parquet
 
-Aplikasi di-host pada Render. Instance gratis dapat mengalami cold start setelah tidak menerima trafik, sehingga pemuatan pertama mungkin membutuhkan waktu lebih lama.
+Aplikasi di-host pada Render sesuai arahan dosen. Instance gratis dapat mengalami cold start setelah tidak menerima trafik, sehingga pemuatan pertama mungkin membutuhkan waktu lebih lama.
 
 ## Fitur
 
@@ -38,12 +38,11 @@ Jika file Parquet lokal tersedia, aplikasi membacanya melalui `DATASET_PARQUET_P
 
 Repository ini menyediakan `render.yaml` untuk membuat **Render Web Service** berbasis Docker.
 
-1. Pastikan tim/dosen menyetujui Render sebagai pengganti Streamlit Community Cloud jika instruksi penilaian secara eksplisit mewajibkan Community Cloud.
-2. Dataset Parquet dipublikasikan pada Hugging Face Dataset Repository (tautan di atas).
-3. Di Render, pilih **New → Blueprint** dan hubungkan repository GitHub ini.
-4. Isi `DATASET_PARQUET_URL` dengan URL unduhan langsung Parquet yang tercantum di atas.
-5. Deploy dan pastikan health check `/_stcore/health` berhasil.
-6. Akses aplikasi melalui tautan dashboard live di bagian **Aplikasi dan dataset**.
+1. Dataset Parquet dipublikasikan pada Hugging Face Dataset Repository (tautan di atas).
+2. Di Render, pilih **New → Blueprint** dan hubungkan repository GitHub ini.
+3. Isi `DATASET_PARQUET_URL` dengan URL unduhan langsung Parquet yang tercantum di atas.
+4. Deploy dan pastikan health check `/_stcore/health` berhasil.
+5. Akses aplikasi melalui tautan dashboard live di bagian **Aplikasi dan dataset**.
 
 Aplikasi mengunduh Parquet ke penyimpanan sementara `/tmp` saat startup. File tersebut dapat hilang ketika instance restart, sehingga aplikasi akan mengunduh ulang dari URL dataset. Jangan mengandalkan filesystem Render Free untuk penyimpanan permanen.
 
@@ -80,13 +79,15 @@ Buka `http://localhost:8501`.
 
 Dataset saat ini bersifat sintetis dan tidak memuat data pribadi nyata. Jika dataset diganti dengan data nyata, tim wajib memastikan dasar pemrosesan yang sah, minimisasi data, pembatasan akses, keamanan penyimpanan, dan kepatuhan terhadap UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Jangan mengunggah data pribadi atau data rahasia ke repository publik.
 
-## Anggota kelompok dan kontribusi
+## Anggota kelompok dan pembagian peran
 
-Nama, NIM, dan akun GitHub tercantum pada [identitas.md](identitas.md). Pembagian peran perlu disepakati dan dikonfirmasi seluruh anggota sebelum final submission.
+Pembagian peran dan wilayah kerja setiap anggota dicantumkan pada [identitas.md](identitas.md). Pembagian ini menjadi acuan pembagian pekerjaan dan bukti kontribusi melalui commit serta pull request masing-masing anggota.
 
 ## Video demo
 
-Belum tersedia. Tim perlu merekam video berdurasi 3–5 menit yang memperlihatkan filter, visualisasi, insight, alur dataset, dan hasil pengujian/model.
+Video demo berdurasi 3–5 menit akan ditautkan di sini setelah selesai direkam dan diunggah ke Google Drive atau YouTube. Satu orang perwakilan dapat menjadi presenter selama video memperlihatkan aplikasi dan menjelaskan alur data, fitur utama, insight, serta hasil pengujian/model. Tautan video harus dapat diakses oleh dosen.
+
+**Tautan video:** *menunggu proses perekaman.*
 
 ## Pernyataan penggunaan AI
 
