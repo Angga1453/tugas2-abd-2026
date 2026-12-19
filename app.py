@@ -260,7 +260,7 @@ with tabs[0]:
             pl.len().alias("volume"),
         )
         .sort("tanggal")
-        .with_columns(pl.col("rata_harian").rolling_mean(window_size=7, min_periods=1).alias("rata_bergerak_7"))
+        .with_columns(pl.col("rata_harian").rolling_mean(window_size=7, min_samples=1).alias("rata_bergerak_7"))
     )
     if daily.height:
         fig = go.Figure()
