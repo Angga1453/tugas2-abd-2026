@@ -1,40 +1,26 @@
+"""Ringkas data per pasal (hasil Tugas 1) menjadi satu baris per peraturan."""
 import argparse
-from pathlib import Path
 import duckdb
 
-
-def build_dataset(destination: str, row_count: int = 1_200_000) -> Path:
-    if row_count < 1_000_001:
-        raise ValueError("row_count harus lebih dari 1.000.000 sesuai rubrik")
-    output = Path(destination)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect()
-    try:
-        con.execute("""
-            COPY (
-                SELECT range::BIGINT AS id,
-                    DATE '2024-01-01' + (range % 1095)::INTEGER AS tanggal,
-                    'Wilayah ' || ((range % 8) + 1)::VARCHAR AS wilayah,
-                    CASE WHEN range % 7 = 0 THEN 'Kategori A'
-                         WHEN range % 7 IN (1, 2) THEN 'Kategori B'
-                         ELSE 'Kategori C' END AS kategori,
-                    ROUND(20.0 + (range % 15) * 1.1 + (range % 3)
-                          + CASE WHEN range % 997 = 0 THEN 35.0 ELSE 0.0 END, 2) AS nilai_metrik,
-                    (range % 997 = 0)::BOOLEAN AS is_anomaly
-                FROM range(?)
-            ) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)
-        """, [row_count, str(output)])
-        actual = con.execute("SELECT COUNT(*) FROM read_parquet(?)", [str(output)]).fetchone()[0]
-        if actual != row_count:
-            raise RuntimeError(f"Jumlah baris tidak sesuai: {actual} != {row_count}")
-    finally:
-        con.close()
-    return output
-
+SQL = """
+COPY (
+  SELECT regulation_type AS jenis, enacting_body AS lembaga,
+         regulation_number AS nomor, TRY_CAST(year AS INTEGER) AS tahun,
+         any_value(about) AS tentang, COUNT(*) AS jumlah_bagian,
+         mode(kg_primary_domain) AS domain,
+         bool_or(kg_has_obligations) AS ada_kewajiban,
+         bool_or(kg_has_prohibitions) AS ada_larangan
+  FROM read_parquet('{src}')
+  WHERE TRY_CAST(year AS INTEGER) BETWEEN 1945 AND 2026
+  GROUP BY ALL
+) TO '{out}' (FORMAT parquet, COMPRESSION zstd)
+"""
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default="data/processed/metrik_operasional.parquet")
-    parser.add_argument("--rows", type=int, default=1_200_000)
-    args = parser.parse_args()
-    print(f"Dataset tersimpan: {build_dataset(args.output, args.rows)}")
+    p = argparse.ArgumentParser()
+    p.add_argument("--input", required=True, help="path/glob Parquet Tugas 1")
+    p.add_argument("--output", default="peraturan.parquet")
+    a = p.parse_args()
+    duckdb.sql(SQL.format(src=a.input, out=a.output))
+    n, b = duckdb.execute(f"SELECT COUNT(*), SUM(jumlah_bagian) FROM '{a.output}'").fetchone()
+    print(f"{n:,} peraturan dari {b:,} bagian disimpan ke {a.output}")
