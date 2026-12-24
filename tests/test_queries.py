@@ -1,24 +1,22 @@
-import pandas as pd
-from src.forecast import evaluasi
-from src.queries import hitung, load, saring
+from datetime import date
 
-DF = pd.DataFrame({"jenis": ["UU", "PP", "UU"], "lembaga": ["A", "B", "A"],
-                   "tahun": [2001, 2002, 2003], "domain": ["x", "y", "x"]})
+import polars as pl
+
+from src.queries import agregat, muat, saring
+
+DATA = pl.DataFrame({"id": [1, 2, 3], "tanggal": [date(2024, 1, d) for d in (1, 2, 3)],
+                     "wilayah": ["A", "B", "A"], "kategori": ["x", "x", "y"],
+                     "nilai_metrik": [1.0, 2.0, 3.0]})
 
 
-def test_load(tmp_path):
-    DF.to_parquet(tmp_path / "a.parquet")
-    assert len(load(str(tmp_path / "a.parquet"))) == 3
+def test_muat(tmp_path):
+    DATA.write_parquet(tmp_path / "a.parquet")
+    assert muat(str(tmp_path / "a.parquet")).height == 3
 
 
 def test_saring():
-    assert len(saring(DF, ["UU"], (2002, 2003), ["x", "y"])) == 1
+    assert saring(DATA, ["A"], ["x"], date(2024, 1, 1), date(2024, 1, 3)).height == 1
 
 
-def test_hitung():
-    assert hitung(DF, "jenis").iloc[0].tolist() == ["UU", 2]
-
-
-def test_evaluasi_data_linear():
-    hasil = evaluasi(pd.Series(range(12), index=range(2000, 2012)))
-    assert hasil["mae_tren"] < 1e-6 and hasil["mae_naif"] == 1
+def test_agregat():
+    assert agregat(DATA).row(0) == ("A", 2, 2.0)

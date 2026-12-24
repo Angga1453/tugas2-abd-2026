@@ -1,17 +1,14 @@
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
-import os
-import urllib.request
 
 import polars as pl
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.data_pipeline import generate_demo_data
 from src.model import evaluate_anomaly_model
 from src.quality import validate_and_clean
+from src.queries import agregat, muat, saring
 
 st.set_page_config(
     page_title="Operational Metrics | Analytics",
@@ -65,53 +62,9 @@ st.markdown(
 # ---------------------------------------------------------------------
 # Data loading
 # ---------------------------------------------------------------------
-def resolve_dataset_path() -> Path | None:
-    local_path = Path(os.getenv("DATASET_PARQUET_PATH", "data/processed/metrik_operasional.parquet"))
-    if local_path.is_file():
-        return local_path
-
-    dataset_url = os.getenv("DATASET_PARQUET_URL", "").strip()
-    if not dataset_url:
-        return None
-    if not dataset_url.startswith("https://"):
-        raise ValueError("DATASET_PARQUET_URL harus menggunakan HTTPS.")
-
-    cache_path = Path("/tmp/metrik_operasional_remote.parquet")
-    if not cache_path.is_file() or cache_path.stat().st_size == 0:
-        request = urllib.request.Request(
-            dataset_url,
-            headers={"User-Agent": "operational-metrics-dashboard/2.0"},
-        )
-        with urllib.request.urlopen(request, timeout=180) as response:
-            content_type = response.headers.get("Content-Type", "")
-            if "text/html" in content_type.lower():
-                raise ValueError("URL dataset mengembalikan halaman HTML, bukan file Parquet.")
-            temporary_path = cache_path.with_suffix(".download")
-            with temporary_path.open("wb") as output:
-                while chunk := response.read(1024 * 1024):
-                    output.write(chunk)
-            if temporary_path.stat().st_size < 100:
-                temporary_path.unlink(missing_ok=True)
-                raise ValueError("File Parquet yang diunduh kosong atau tidak lengkap.")
-            temporary_path.replace(cache_path)
-    return cache_path
-
-
 @st.cache_data(show_spinner="Memuat dan memvalidasi dataset…")
 def load_data() -> tuple[pl.DataFrame, str]:
-    path = resolve_dataset_path()
-    if path is None:
-        if os.getenv("APP_ENV", "local").lower() == "production":
-            raise FileNotFoundError("DATASET_PARQUET_URL belum diatur pada Environment Variables Render.")
-        frame = generate_demo_data()
-        source = "Generator data sintetis lokal"
-    else:
-        frame = pl.read_parquet(path)
-        source = "Hugging Face · Parquet"
-    cleaned = validate_and_clean(frame)
-    if cleaned.is_empty():
-        raise ValueError("Dataset tidak memiliki baris valid setelah proses validasi.")
-    return cleaned, source
+    return validate_and_clean(muat()), "Hugging Face · Parquet (hf://)"
 
 
 try:
@@ -204,11 +157,7 @@ if not selected_regions or not selected_categories:
     st.warning("Pilih minimal satu wilayah dan satu kategori pada panel filter.")
     st.stop()
 
-filtered = df.filter(
-    pl.col("wilayah").is_in(selected_regions)
-    & pl.col("kategori").is_in(selected_categories)
-    & pl.col("tanggal").is_between(start_date, end_date, closed="both")
-).sort("tanggal")
+filtered = saring(df, selected_regions, selected_categories, start_date, end_date)
 
 if filtered.is_empty():
     st.warning("Tidak ada data pada kombinasi filter dan periode tersebut. Perluas rentang tanggal atau pilih kategori/wilayah lain.")
@@ -242,6 +191,7 @@ k2.metric("Rata-rata metrik", fmt_num(mean_value))
 k3.metric("Median metrik", fmt_num(median_value))
 k4.metric("Rentang nilai", f"{fmt_num(min_value)} – {fmt_num(max_value)}")
 k5.metric("Pencilan IQR", f"{fmt_int(outlier_count)} ({outlier_count / total_rows:.1%})")
+st.dataframe(agregat(filtered), hide_index=True, width="stretch")
 
 tabs = st.tabs(["Ikhtisar temporal", "Distribusi", "Perbandingan wilayah", "Insight & model", "Eksplorasi data"])
 
