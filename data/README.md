@@ -1,29 +1,20 @@
-# Dataset — Pemantauan Metrik Operasional Indonesia
+# Dataset metrik operasional (sintetis)
 
-Dataset pada proyek ini merupakan **data sintetis/demonstrasi**, bukan data resmi pemerintah atau data operasional perusahaan nyata.
+Data **sintetis** untuk demonstrasi, bukan data resmi dan tidak memuat data pribadi.
 
-## Pembuatan
+## Membuat ulang
+    python scripts/build_dataset.py --output data/processed/metrik_operasional.parquet --rows 1200000
 
-Jalankan dari root repository:
+Skrip memakai DuckDB dan menulis Parquet (Zstandard) tanpa memuat data ke Pandas.
+File Parquet tidak di-commit; dipublikasikan di
+https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset
 
-```bash
-python scripts/build_dataset.py --output data/processed/metrik_operasional.parquet --rows 1200000
-```
+## Cara dibaca aplikasi
+`src/queries.py` membaca Parquet lewat `hf://` dengan DuckDB.
+Variabel `DATA_PATH` dapat dipakai untuk menunjuk berkas lokal.
 
-Skrip menggunakan DuckDB untuk membangun dan menulis Parquet terkompresi Zstandard. Dataset berisi lebih dari satu juta baris dan kolom:
-- `id`: identifier baris.
-- `tanggal`: tanggal sintetis.
-- `wilayah`: satu dari delapan wilayah simulasi.
-- `kategori`: salah satu dari tiga kategori.
-- `nilai_metrik`: nilai numerik sintetis non-negatif.
-- `is_anomaly`: label ground-truth untuk anomali sintetis yang disisipkan secara deterministik.
+## Kolom
+`id`, `tanggal`, `wilayah` (8 nilai), `kategori` (3 nilai), `nilai_metrik`, `is_anomaly`.
 
-## Dashboard
-
-Secara default aplikasi mencari `data/processed/metrik_operasional.parquet`. Lokasi alternatif dapat diberikan melalui environment variable `DATASET_PARQUET_PATH`. Jika file belum tersedia, aplikasi menggunakan generator data demonstrasi in-memory.
-
-Jangan commit file Parquet besar ke Git. Simpan dataset pada HuggingFace Datasets atau penyimpanan yang ditentukan dosen, lalu unduh/letakkan file Parquet sebelum deployment.
-
-## Kualitas dan etika data
-
-Data tidak merepresentasikan individu, transaksi, instansi, atau kondisi wilayah nyata. Jangan menafsirkan angka sebagai indikator resmi atau membuat klaim kebijakan berdasarkan data sintetis.
+## Validasi
+Skema dan tipe diperiksa, ID duplikat dibuang, nilai kosong ditangani (`src/quality.py`).

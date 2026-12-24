@@ -3,7 +3,8 @@ from sklearn.ensemble import IsolationForest
 from sklearn.metrics import f1_score, precision_score, recall_score
 from sklearn.model_selection import train_test_split
 
-FEATURE_COLUMNS = ["nilai_metrik", "hari_dalam_tahun", "kode_wilayah", "kode_kategori"]
+# Hanya nilai_metrik: fitur lain acak terhadap anomali dan merusak hasil
+FEATURE_COLUMNS = ["nilai_metrik"]
 
 
 def evaluate_anomaly_model(
@@ -36,7 +37,7 @@ def evaluate_anomaly_model(
         features, labels, test_size=0.25, random_state=42, stratify=labels
     )
     model = IsolationForest(
-        n_estimators=100, contamination="auto", random_state=42, n_jobs=-1
+        n_estimators=100, contamination=0.001, random_state=42, n_jobs=-1
     )
     model.fit(x_train)
     predicted = (model.predict(x_test) == -1).astype(int)
