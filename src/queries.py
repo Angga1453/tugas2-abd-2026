@@ -1,29 +1,26 @@
-"""Query DuckDB untuk dashboard."""
+"""Query DuckDB yang dipakai dashboard."""
 import os
+
 import duckdb
-import pandas as pd
+import polars as pl
 
-DATA_PATH = os.getenv(
-    "DATA_PATH",
-    "hf://datasets/Dino179/tugas2-abd-2026-dataset/peraturan.parquet",
-)
+DATA_PATH = os.getenv("DATA_PATH", "hf://datasets/Dino179/tugas2-abd-2026-dataset/*.parquet")
 
 
-def load(path: str = DATA_PATH) -> pd.DataFrame:
-    return duckdb.execute("SELECT * FROM read_parquet(?)", [path]).df()
+def muat(path: str = DATA_PATH) -> pl.DataFrame:
+    return duckdb.sql("SELECT * FROM read_parquet(?)", params=[path]).pl()
 
 
-def saring(df: pd.DataFrame, jenis: list, tahun: tuple, domain: list) -> pd.DataFrame:
-    return duckdb.execute(
-        "SELECT * FROM df WHERE list_contains(?, jenis) "
-        "AND list_contains(?, domain) AND tahun BETWEEN ? AND ?",
-        [jenis, domain, tahun[0], tahun[1]],
-    ).df()
+def saring(data: pl.DataFrame, wilayah: list, kategori: list, awal, akhir) -> pl.DataFrame:
+    return duckdb.sql(
+        "SELECT * FROM data WHERE list_contains(?, wilayah) AND list_contains(?, kategori) "
+        "AND tanggal BETWEEN ? AND ? ORDER BY tanggal, id",
+        params=[wilayah, kategori, awal, akhir],
+    ).pl()
 
 
-def hitung(df: pd.DataFrame, kolom: str) -> pd.DataFrame:
-    if kolom not in {"tahun", "jenis", "lembaga", "domain"}:
-        raise ValueError("kolom tidak dikenal")
-    return duckdb.execute(
-        f"SELECT {kolom}, COUNT(*) AS jumlah FROM df GROUP BY 1 ORDER BY 2 DESC, 1"
-    ).df()
+def agregat(data: pl.DataFrame) -> pl.DataFrame:
+    return duckdb.sql(
+        "SELECT wilayah, COUNT(*) AS jumlah, ROUND(AVG(nilai_metrik), 2) AS rata_rata "
+        "FROM data GROUP BY wilayah ORDER BY rata_rata DESC"
+    ).pl()
