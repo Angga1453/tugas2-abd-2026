@@ -9,6 +9,7 @@ Dashboard analitik interaktif untuk tugas Analisis Big Data. Project menggunakan
 - **Dashboard live:** https://tugas2-abd-2026-bjg7xfd3yuexr3v4eukyf7.streamlit.app/
 - **Hugging Face Dataset:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset
 - **File Parquet:** https://huggingface.co/datasets/Dino179/tugas2-abd-2026-dataset/resolve/main/metrik_operasional.parquet
+- **Link Youtube:** https://youtu.be/FCtriknKkjk
 
 Aplikasi di-host pada Render sesuai arahan dosen. Instance gratis dapat mengalami cold start setelah tidak menerima trafik, sehingga pemuatan pertama mungkin membutuhkan waktu lebih lama.
 
